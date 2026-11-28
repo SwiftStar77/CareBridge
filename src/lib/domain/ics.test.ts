@@ -1,0 +1,45 @@
+import { describe, it, expect } from 'vitest';
+import { generateIcsCalendar, CalendarEventMedication } from './ics';
+
+describe('Domain: RFC-5545 .ics Calendar Generator', () => {
+  const sampleMeds: CalendarEventMedication[] = [
+    {
+      id: 'med-1',
+      drug_name: 'Metformin',
+      dosage: '500mg',
+      scheduled_times: ['09:00', '21:00'],
+      meal_timing: 'after_meal',
+      patient_name: 'Jane Doe',
+      is_sos: false,
+    },
+    {
+      id: 'med-sos',
+      drug_name: 'Paracetamol',
+      dosage: '650mg',
+      scheduled_times: [],
+      meal_timing: 'anytime',
+      patient_name: 'Jane Doe',
+      is_sos: true,
+    },
+  ];
+
+  it('generates valid VCALENDAR with header and daily recurring VEVENTs', () => {
+    const ics = generateIcsCalendar(sampleMeds, 'CareBridge Test Calendar');
+
+    expect(ics).toContain('BEGIN:VCALENDAR');
+    expect(ics).toContain('VERSION:2.0');
+    expect(ics).toContain('PRODID:-//CareBridge//CareBridge Medication Manager//EN');
+    expect(ics).toContain('X-WR-CALNAME:CareBridge Test Calendar');
+    expect(ics).toContain('BEGIN:VEVENT');
+    expect(ics).toContain('SUMMARY:Dose: Metformin (500mg)');
+    expect(ics).toContain('RRULE:FREQ=DAILY');
+    expect(ics).toContain('BEGIN:VALARM');
+    expect(ics).toContain('TRIGGER:-PT5M');
+    expect(ics).toContain('END:VCALENDAR');
+  });
+
+  it('strictly excludes SOS as-needed medications from recurring alarm events', () => {
+    const ics = generateIcsCalendar(sampleMeds);
+    expect(ics).not.toContain('Paracetamol');
+  });
+});
