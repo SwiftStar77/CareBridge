@@ -315,7 +315,7 @@ describe('UI Components', () => {
           return {
             select: () => ({
               eq: () => ({
-                gte: async () => ({ data: [] }),
+                gte: () => ({ lt: async () => ({ data: [] }) }),
               }),
             }),
           };
