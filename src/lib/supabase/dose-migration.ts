@@ -1,4 +1,5 @@
 import { getLocalDateStr } from '@/lib/domain/dose-matching';
+import { getZonedDayStartIso, zonedDateTimeToIso } from '@/lib/domain/timezone';
 
 /**
  * Updates today's dose_logs.scheduled_for timestamps for a medication when its
@@ -9,20 +10,21 @@ export async function migrateTodayDoseLogsForMedication(
   supabase: any,
   ownerId: string,
   medicationId: string,
-  newScheduledTimes: string[]
+  newScheduledTimes: string[],
+  timeZone: string = 'UTC'
 ): Promise<void> {
   if (!newScheduledTimes || newScheduledTimes.length === 0) return;
 
-  const todayStr = getLocalDateStr();
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
+  // Anchor changes migrate logs according to the patient's calendar day.
+  const todayStr = getLocalDateStr(new Date(), timeZone);
+  const startOfDayIso = getZonedDayStartIso(todayStr, timeZone);
 
   const { data: logs, error } = await supabase
     .from('dose_logs')
     .select('id, scheduled_for, slot_index')
     .eq('medication_id', medicationId)
     .eq('owner_id', ownerId)
-    .gte('scheduled_for', startOfDay.toISOString())
+    .gte('scheduled_for', startOfDayIso)
     .order('scheduled_for', { ascending: true });
 
   if (error || !logs || logs.length === 0) return;
@@ -39,7 +41,7 @@ export async function migrateTodayDoseLogsForMedication(
     const newTime = sortedTimes[slotIdx];
     if (!newTime) continue;
 
-    const newScheduledFor = `${todayStr}T${newTime}:00.000Z`;
+    const newScheduledFor = zonedDateTimeToIso(todayStr, newTime, timeZone);
     await supabase
       .from('dose_logs')
       .update({
