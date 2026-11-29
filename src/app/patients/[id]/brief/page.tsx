@@ -316,7 +316,7 @@ CareBridge is a medication organization and adherence tracking tool—not an aut
         <Navbar currentPatientId={patientId} patients={patients} />
       </div>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 print-page animate-page-in">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 print-page">
         {/* Top Controls (Hidden during print) */}
         <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between pb-6 border-b border-espresso/15 gap-4">
           <div className="min-w-0">

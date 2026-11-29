@@ -73,7 +73,7 @@ export function DashboardPatientsView({
         userDisplayName={userDisplayName}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         {/* Header */}
         <div className="pb-5 sm:pb-6 border-b border-espresso/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>

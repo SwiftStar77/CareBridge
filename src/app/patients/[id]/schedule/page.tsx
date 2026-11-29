@@ -409,7 +409,7 @@ export default function SchedulePage() {
     <div className="min-h-screen bg-cream flex flex-col">
       <Navbar currentPatientId={patientId} patients={patients} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         {/* Schedule header and calendar export */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-espresso/15 gap-4">
           <div>

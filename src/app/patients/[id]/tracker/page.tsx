@@ -405,7 +405,7 @@ export default function ConditionTrackerPage() {
     <div className="min-h-screen bg-cream flex flex-col">
       <Navbar currentPatientId={patientId} patients={patients} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         <div className="mb-6">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-espresso">
             Condition &amp; Recovery Tracker

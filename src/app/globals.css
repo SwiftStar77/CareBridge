@@ -19,6 +19,11 @@
     font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
   }
+
+  /* Keep the page width stable when route content changes scrollbar height. */
+  html {
+    scrollbar-gutter: stable;
+  }
 }
 
 /* Smooth, subtle UI transitions & reveals */

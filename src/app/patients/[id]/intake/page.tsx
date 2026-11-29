@@ -378,7 +378,7 @@ export default function MultimodalIntakePage() {
     <div className="min-h-screen bg-cream flex flex-col">
       <Navbar currentPatientId={patientId} patients={patients} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         {(analysisError || saveError) && (
           <div role="alert" className="mb-4 rounded-lg border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
             {analysisError || saveError}
