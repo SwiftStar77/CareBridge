@@ -49,6 +49,14 @@ describe('Domain: RFC-5545 .ics Calendar Generator', () => {
     expect(ics).not.toContain('Paracetamol');
   });
 
+  it('encodes daylight-saving transitions using the pre-transition local wall time', () => {
+    const ics = generateIcsCalendar(sampleMeds, 'New York Calendar', 'America/New_York');
+    expect(ics).toContain('BEGIN:DAYLIGHT');
+    expect(ics).toContain('BEGIN:STANDARD');
+    expect(ics).toContain('DTSTART:20260308T020000');
+    expect(ics).toContain('DTSTART:20261101T020000');
+  });
+
   it('strictly excludes SOS as-needed medications from recurring alarm events', () => {
     const ics = generateIcsCalendar(sampleMeds);
     expect(ics).not.toContain('Paracetamol');
