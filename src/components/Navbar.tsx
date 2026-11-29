@@ -13,7 +13,6 @@ import {
   Users,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { clearAlertsPreferences } from '@/lib/alerts/persistence';
 
 export interface NavbarProps {
   currentPatientId?: string;
@@ -27,7 +26,6 @@ export function Navbar({ currentPatientId, patients = [], userDisplayName }: Nav
   const supabase = createClient();
 
   const handleSignOut = async () => {
-    clearAlertsPreferences();
     await supabase.auth.signOut();
     router.push('/login');
     router.refresh();
