@@ -1,5 +1,5 @@
 import { getLocalDateStr } from '@/lib/domain/dose-matching';
-import { getZonedDayStartIso, zonedDateTimeToIso } from '@/lib/domain/timezone';
+import { addDaysToDateStr, getZonedDayStartIso, zonedDateTimeToIso } from '@/lib/domain/timezone';
 
 /**
  * Updates today's dose_logs.scheduled_for timestamps for a medication when its
@@ -18,6 +18,7 @@ export async function migrateTodayDoseLogsForMedication(
   // Anchor changes migrate logs according to the patient's calendar day.
   const todayStr = getLocalDateStr(new Date(), timeZone);
   const startOfDayIso = getZonedDayStartIso(todayStr, timeZone);
+  const endOfDayIso = getZonedDayStartIso(addDaysToDateStr(todayStr, 1), timeZone);
 
   const { data: logs, error } = await supabase
     .from('dose_logs')
@@ -25,6 +26,7 @@ export async function migrateTodayDoseLogsForMedication(
     .eq('medication_id', medicationId)
     .eq('owner_id', ownerId)
     .gte('scheduled_for', startOfDayIso)
+    .lt('scheduled_for', endOfDayIso)
     .order('scheduled_for', { ascending: true });
 
   if (error || !logs || logs.length === 0) return;
