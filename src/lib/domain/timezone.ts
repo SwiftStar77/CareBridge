@@ -7,8 +7,6 @@
  */
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
-const formatterCache = new Map<string, Intl.DateTimeFormat>();
-
 export interface ZonedDateParts {
   year: number;
   month: number;
