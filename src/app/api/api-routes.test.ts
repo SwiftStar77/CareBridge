@@ -460,7 +460,9 @@ describe('API Route Security Guards & Defenses', () => {
                 eq: () => ({
                   eq: () => ({
                     gte: () => ({
-                      order: async () => ({ data: [], error: null }),
+                      lt: () => ({
+                        order: async () => ({ data: [], error: null }),
+                      }),
                     }),
                   }),
                 }),
