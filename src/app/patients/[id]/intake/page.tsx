@@ -59,6 +59,8 @@ export default function MultimodalIntakePage() {
   const [editableMedicines, setEditableMedicines] = useState<any[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Load patient context
   useEffect(() => {
@@ -270,10 +272,11 @@ export default function MultimodalIntakePage() {
   // Run Gemini Multimodal Analysis
   const runGeminiAnalysis = async () => {
     if (capturedFiles.length === 0 && !textNote.trim()) {
-      alert('Please provide at least one prescription photo, strip photo, voice note, or text description.');
+      setAnalysisError('Please provide at least one prescription photo, strip photo, voice note, or text description.');
       return;
     }
 
+    setAnalysisError(null);
     setIsAnalyzing(true);
     setAnalysisResult(null);
 
@@ -299,7 +302,7 @@ export default function MultimodalIntakePage() {
       setAnalysisResult(data.analysis);
       setEditableMedicines(data.analysis.scheduled_medicines || []);
     } catch (err: any) {
-      alert(err?.message || 'Error occurred during AI extraction.');
+      setAnalysisError(err?.message || 'Error occurred during AI extraction.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -316,6 +319,7 @@ export default function MultimodalIntakePage() {
 
   // Save Confirmed Schedule to Supabase
   const handleConfirmAndSave = async () => {
+    setSaveError(null);
     setIsSaving(true);
     try {
       const {
@@ -364,7 +368,7 @@ export default function MultimodalIntakePage() {
         router.refresh();
       }, 1200);
     } catch (err: any) {
-      alert(err?.message || 'Failed to save medication schedule.');
+      setSaveError(err?.message || 'Failed to save medication schedule.');
     } finally {
       setIsSaving(false);
     }
@@ -375,6 +379,11 @@ export default function MultimodalIntakePage() {
       <Navbar currentPatientId={patientId} patients={patients} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
+        {(analysisError || saveError) && (
+          <div role="alert" className="mb-4 rounded-lg border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
+            {analysisError || saveError}
+          </div>
+        )}
         <div className="mb-5 sm:mb-6">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-espresso">
             Multimodal Intake & Verification
