@@ -54,6 +54,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function LoginPage() {
     setMode(next);
     setErrorMsg(null);
     setSuccessMsg(null);
+    setConfirmationEmail(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -132,10 +134,11 @@ export default function LoginPage() {
           router.push('/dashboard');
           router.refresh();
         } else {
+          // Supabase email-confirmation flow: show a dedicated confirmation screen
+          // instead of leaving the signup form where users may attempt to sign in.
           setPassword('');
-          setSuccessMsg(
-            `Account created successfully! We sent a confirmation link to ${email}. Please check your inbox (and spam folder) and click the link to verify your email. You'll be automatically signed in and redirected to CareBridge after verification.`
-          );
+          setConfirmationEmail(email.trim());
+          setSuccessMsg(null);
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -267,7 +270,30 @@ export default function LoginPage() {
           )}
 
           {/* ---- SIGNIN / SIGNUP FORM ---- */}
-          {mode !== 'forgot' && (
+          {confirmationEmail ? (
+            <div className="rounded-md border border-emerald-300 bg-emerald-50 p-5 text-emerald-900" role="status" aria-live="polite">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" aria-hidden="true" />
+                <div>
+                  <h3 className="text-base font-semibold">Account created — check your email!</h3>
+                  <p className="mt-2 text-sm">
+                    We sent a confirmation link to <strong>{confirmationEmail}</strong>.
+                    Open your inbox (and Spam folder), then click the link to confirm your email.
+                  </p>
+                  <p className="mt-2 text-sm font-medium">
+                    After confirmation, CareBridge will automatically sign you in and take you to your dashboard.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchMode('signin')}
+                className="mt-4 inline-flex items-center rounded-md border border-emerald-700/20 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                Back to Sign In
+              </button>
+            </div>
+          ) : mode !== 'forgot' && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <>
