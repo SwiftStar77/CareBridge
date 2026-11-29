@@ -5,6 +5,7 @@ const VALID_PATIENT_BASE = {
   full_name: 'Margaret Hughes',
   age: 68,
   blood_group: 'O+',
+  timezone: 'Asia/Kolkata',
   emergency_contact_name: 'Robert Hughes',
   emergency_contact_phone: '+1 555-019-2831',
   conditions: ['Type 2 Diabetes', 'Hypertension'],
@@ -61,6 +62,11 @@ describe('PatientInputSchema (Strict Required vs Optional Fields)', () => {
     });
     expect(badBreakfast.success).toBe(false);
     expect(missingBedtime.success).toBe(false);
+  });
+
+  it('rejects invalid patient timezone identifiers', () => {
+    const result = PatientInputSchema.safeParse({ ...VALID_PATIENT_BASE, timezone: 'Not/A_Timezone' });
+    expect(result.success).toBe(false);
   });
 
   it('rejects age outside valid range', () => {
