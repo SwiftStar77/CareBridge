@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -41,8 +41,11 @@ export default function NewPatientPage() {
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [pillboxDeviceId, setPillboxDeviceId] = useState('');
-  // Prefill from this device for convenience; confirm the patient's actual timezone.
-  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  // Use a stable SSR default, then suggest this device's zone after hydration.
+  const [timezone, setTimezone] = useState('UTC');
+  useEffect(() => {
+    setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  }, []);
 
   // Daily Routine Anchors
   const [breakfastTime, setBreakfastTime] = useState('08:30');
