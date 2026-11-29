@@ -340,6 +340,7 @@ export default function ConditionTrackerPage() {
   // Submit Daily Check-in
   const handleSubmitCheckin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     setIsSubmitting(true);
     setSubmitSuccess(false);
 
