@@ -19,7 +19,6 @@ import {
   Trash2,
   Save,
   ClockIcon,
-  Timer,
   Loader2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -592,19 +591,6 @@ export default function SchedulePage() {
                         >
                           <Check className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
                           <span>{isTaken ? 'Taken' : 'Take'}</span>
-                        </button>
-
-                        <button
-                          onClick={() => logDose(dose.medication_id, dose.scheduled_datetime, 'SNOOZED', dose.log_id, dose.slot_index)}
-                          className={`inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                            isSnoozed
-                              ? 'bg-amber text-espresso'
-                              : 'bg-cream border border-espresso/20 text-espresso hover:bg-espresso/5'
-                          }`}
-                          aria-label={`Snooze ${dose.drug_name} reminder by 15 minutes`}
-                        >
-                          <Timer className="w-3.5 h-3.5 mr-1 text-amber-dark" aria-hidden="true" />
-                          <span>Snooze</span>
                         </button>
 
                         <button
