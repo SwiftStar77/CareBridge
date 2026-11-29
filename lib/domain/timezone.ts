@@ -5,6 +5,8 @@
  * Convert them to instants only at persistence boundaries; never interpret them
  * in the caregiver's browser timezone.
  */
+const formatterCache = new Map<string, Intl.DateTimeFormat>();
+
 export interface ZonedDateParts {
   year: number;
   month: number;
@@ -15,7 +17,9 @@ export interface ZonedDateParts {
 }
 
 function getPartsFormatter(timeZone: string): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat('en-CA', {
+  const cached = formatterCache.get(timeZone);
+  if (cached) return cached;
+  const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -25,6 +29,8 @@ function getPartsFormatter(timeZone: string): Intl.DateTimeFormat {
     second: '2-digit',
     hourCycle: 'h23',
   });
+  formatterCache.set(timeZone, formatter);
+  return formatter;
 }
 
 export function isValidTimeZone(timeZone: string): boolean {
