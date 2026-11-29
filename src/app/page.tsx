@@ -107,7 +107,7 @@ export default async function HomePage() {
               </div>
               <h3 className="text-lg font-bold text-espresso mb-2">Dose Alerts & Adherence</h3>
               <p className="text-sm text-espresso-muted leading-relaxed">
-                Track today&apos;s scheduled doses, log Taken/Snooze/Missed actions, trigger audible Web Audio chimes, and export RFC-5545 calendar files.
+                Track today&apos;s scheduled doses, log Taken/Missed actions, and export .ics calendar files.
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-espresso/10 flex items-center text-xs font-semibold text-espresso">
