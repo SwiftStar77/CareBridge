@@ -38,6 +38,17 @@ describe('Domain: RFC-5545 .ics Calendar Generator', () => {
     expect(ics).toContain('END:VCALENDAR');
   });
 
+  it('uses the selected patient timezone for recurring local-time events', () => {
+    const ics = generateIcsCalendar(sampleMeds, 'Patient Calendar', 'Asia/Kolkata');
+    expect(ics).toContain('X-WR-TIMEZONE:Asia/Kolkata');
+    expect(ics).toContain('TZID:Asia/Kolkata');
+    expect(ics).toContain('DTSTART;TZID=Asia/Kolkata:');
+    expect(ics).toContain('DURATION:PT15M');
+    expect(ics).toContain('RRULE:FREQ=DAILY');
+    expect(ics).not.toContain('X-WR-TIMEZONE:UTC');
+    expect(ics).not.toContain('Paracetamol');
+  });
+
   it('strictly excludes SOS as-needed medications from recurring alarm events', () => {
     const ics = generateIcsCalendar(sampleMeds);
     expect(ics).not.toContain('Paracetamol');

@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
         lunch_time: input.lunch_time,
         dinner_time: input.dinner_time,
         bedtime_time: input.bedtime_time,
+        timezone: input.timezone,
         pillbox_device_id: input.pillbox_device_id || null,
       })
       .select()

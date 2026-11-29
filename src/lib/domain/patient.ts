@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidTimeZone } from './timezone';
 
 const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -6,6 +7,7 @@ export const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'] a
 
 export const PatientInputSchema = z.object({
   // Patient Demographics — ALL required
+  timezone: z.string().trim().min(1, 'Patient timezone is required').refine(isValidTimeZone, 'Enter a valid IANA timezone (e.g. Asia/Kolkata)'),
   full_name: z.string().trim().min(1, 'Patient full name is required').max(120),
   age: z
     .number({

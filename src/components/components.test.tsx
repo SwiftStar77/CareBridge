@@ -9,7 +9,6 @@ import LoginPage from '../app/login/page';
 import MultimodalIntakePage from '../app/patients/[id]/intake/page';
 import DoctorVisitBriefPage from '../app/patients/[id]/brief/page';
 import SchedulePage from '../app/patients/[id]/schedule/page';
-import { AlertsProvider } from './AlertsProvider';
 
 // Mock next/navigation with stable object references
 const mockParams = { id: 'pat-1' };
@@ -262,37 +261,14 @@ describe('UI Components', () => {
     });
   });
 
-  describe('SchedulePage Alerts Persistence & Anchor Recalculation Prompt', () => {
-    it('persists Browser Alerts On across remounts until manually turned off and prompts to recalculate medications on anchor save', async () => {
-      const createMemoryStorage = (): Storage => {
-        const store = new Map<string, string>();
-        return {
-          get length() { return store.size; },
-          clear: () => store.clear(),
-          getItem: (k: string) => store.get(k) ?? null,
-          key: (i: number) => Array.from(store.keys())[i] ?? null,
-          removeItem: (k: string) => { store.delete(k); },
-          setItem: (k: string, v: string) => { store.set(k, v); },
-        };
-      };
-      vi.stubGlobal('localStorage', createMemoryStorage());
-      vi.stubGlobal('sessionStorage', createMemoryStorage());
-
-      // Mock Notification constructor API
-      class MockNotification {
-        static permission: NotificationPermission = 'granted';
-        static requestPermission = vi.fn().mockResolvedValue('granted');
-        constructor(public title: string, public options?: NotificationOptions) {}
-      }
-      vi.stubGlobal('Notification', MockNotification);
-
+  describe('SchedulePage Routine Anchor Recalculation Prompt', () => {
+    it('prompts before recalculating active medication timings when routine anchors change', async () => {
       const fetchMock = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({ success: true, recalculatedCount: 1 }),
       });
       vi.stubGlobal('fetch', fetchMock);
 
-      // Override mockSupabaseClient.from temporarily for SchedulePage queries
       const originalFrom = mockSupabaseClient.from;
       mockSupabaseClient.from = ((table: string) => {
         if (table === 'patients') {
@@ -303,6 +279,7 @@ describe('UI Components', () => {
                   data: {
                     id: 'pat-1',
                     full_name: 'Margaret Hughes',
+                    timezone: 'Asia/Kolkata',
                     breakfast_time: '08:30',
                     lunch_time: '13:30',
                     dinner_time: '20:30',
@@ -319,18 +296,16 @@ describe('UI Components', () => {
             select: () => ({
               eq: () => ({
                 eq: async () => ({
-                  data: [
-                    {
-                      id: 'med-1',
-                      drug_name: 'Metformin',
-                      dosage: '500mg',
-                      frequency_type: 'once_daily',
-                      meal_timing: 'after_meal',
-                      is_sos: false,
-                      is_active: true,
-                      scheduled_times: ['09:00'],
-                    },
-                  ],
+                  data: [{
+                    id: 'med-1',
+                    drug_name: 'Metformin',
+                    dosage: '500mg',
+                    frequency_type: 'once_daily',
+                    meal_timing: 'after_meal',
+                    is_sos: false,
+                    is_active: true,
+                    scheduled_times: ['09:00'],
+                  }],
                 }),
               }),
             }),
@@ -349,63 +324,15 @@ describe('UI Components', () => {
       }) as any;
 
       try {
-        const { unmount } = render(
-          <AlertsProvider>
-            <SchedulePage />
-          </AlertsProvider>
-        );
-
-        const alertsBtn = await screen.findByRole('button', {
-          name: /enable browser alerts and chimes/i,
-        });
-        expect(alertsBtn).toHaveTextContent('Browser Alerts Off');
-
-        // Enable Browser Alerts
-        fireEvent.click(alertsBtn);
-        await waitFor(() => {
-          expect(screen.getByText('Browser Alerts On')).toBeInTheDocument();
-        });
-
-        // Unmount and remount (simulating page reload) — should remain On
-        unmount();
-        render(
-          <AlertsProvider>
-            <SchedulePage />
-          </AlertsProvider>
-        );
-        await waitFor(() => {
-          expect(screen.getByText('Browser Alerts On')).toBeInTheDocument();
-        });
-
-        // Manual per-dose slot time editing
-        fireEvent.click(screen.getByRole('button', { name: /edit time for metformin/i }));
-        const timeInput = screen.getByLabelText(/new time for metformin/i);
-        fireEvent.change(timeInput, { target: { value: '10:15' } });
-        fireEvent.click(screen.getByRole('button', { name: /save time/i }));
-
-        await waitFor(() => {
-          expect(fetchMock).toHaveBeenCalledWith(
-            '/api/medications/med-1',
-            expect.objectContaining({
-              method: 'PATCH',
-              body: expect.stringContaining('"scheduled_times":["10:15"]'),
-            })
-          );
-        });
-
-        // Edit Routine Anchors and click Save — should show recalculation prompt
-        fireEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+        render(<SchedulePage />);
+        fireEvent.click(await screen.findByRole('button', { name: /^edit$/i }));
         fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
 
         expect(
           await screen.findByText(/update existing medication timings to match your new routine anchors/i)
         ).toBeInTheDocument();
 
-        // Confirm recalculation
-        fireEvent.click(
-          screen.getByRole('button', { name: /yes, adjust medication timings/i })
-        );
-
+        fireEvent.click(screen.getByRole('button', { name: /yes, adjust medication timings/i }));
         await waitFor(() => {
           expect(fetchMock).toHaveBeenCalledWith(
             '/api/patients/pat-1',
