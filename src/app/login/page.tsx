@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -55,6 +55,13 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get('authError');
+    if (authError === 'confirmation') {
+      setErrorMsg('This email confirmation link is invalid or expired. Please request a new confirmation email or sign in if your email is already verified.');
+    }
+  }, []);
 
   const strength = computePasswordStrength(password);
 
