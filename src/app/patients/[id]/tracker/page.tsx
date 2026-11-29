@@ -52,6 +52,7 @@ export default function ConditionTrackerPage() {
   const [symptomNotes, setSymptomNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Voice Recording & File Upload State (in-memory only)
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -374,7 +375,7 @@ export default function ConditionTrackerPage() {
       setSymptomNotes('');
       setTimeout(() => setSubmitSuccess(false), 3000);
     } catch (err: any) {
-      alert(err?.message || 'Failed to submit check-in.');
+      setSubmitError(err?.message || 'Failed to submit check-in.');
     } finally {
       setIsSubmitting(false);
     }
@@ -386,8 +387,8 @@ export default function ConditionTrackerPage() {
       scheduled_for: d.scheduled_for,
       status: d.status,
     }));
-    return calculateAdherenceRate(formattedDoses, timeWindow);
-  }, [doses, timeWindow]);
+    return calculateAdherenceRate(formattedDoses, timeWindow, patient?.timezone || 'UTC');
+  }, [doses, timeWindow, patient?.timezone]);
 
   const improvementAnalysis = useMemo(() => {
     const formattedCheckins: CheckinRecord[] = checkins.map((c) => ({
@@ -657,6 +658,11 @@ export default function ConditionTrackerPage() {
             </div>
 
             <form onSubmit={handleSubmitCheckin} className="space-y-4">
+              {submitError && (
+                <p role="alert" className="rounded-md border border-terracotta/30 bg-terracotta/10 px-3 py-2 text-xs text-terracotta-dark">
+                  {submitError}
+                </p>
+              )}
               {/* Severity Slider */}
               <div>
                 <div className="flex justify-between items-center mb-1">
