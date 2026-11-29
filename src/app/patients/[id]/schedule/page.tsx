@@ -27,7 +27,7 @@ import { formatAmPm } from '@/lib/domain/time';
 import { getMealLabel } from '@/lib/domain/meal-label';
 import { MEAL_TIMING_OPTIONS } from '@/lib/domain/schedule';
 import { matchDoseLogsToSlots, getLocalDateStr } from '@/lib/domain/dose-matching';
-import { getZonedDayStartIso } from '@/lib/domain/timezone';
+import { addDaysToDateStr, getZonedDayStartIso } from '@/lib/domain/timezone';
 
 export default function SchedulePage() {
   const params = useParams();
@@ -118,13 +118,15 @@ export default function SchedulePage() {
       const patientTimeZone = currentP.timezone || 'UTC';
       const todayStr = getLocalDateStr(new Date(), patientTimeZone);
       const queryStartIso = getZonedDayStartIso(todayStr, patientTimeZone);
+      const queryEndIso = getZonedDayStartIso(addDaysToDateStr(todayStr, 1), patientTimeZone);
 
       const { data: logs } = await supabase
         .from('dose_logs')
         .select('*')
         .eq('patient_id', patientId)
         .eq('owner_id', user.id)
-        .gte('scheduled_for', queryStartIso);
+        .gte('scheduled_for', queryStartIso)
+        .lt('scheduled_for', queryEndIso);
       setDoseLogs(logs || []);
     } catch (err) {
       console.error('Error loading schedule:', err);
