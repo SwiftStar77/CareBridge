@@ -30,6 +30,7 @@ import {
 } from '@/lib/domain/metrics';
 import { loadClientInsightsCache, saveClientInsightsCache } from '@/lib/domain/insights-client-cache';
 import { computeCheckinFingerprint } from '@/lib/domain/insights-cache';
+import { getDateStrInTimeZone } from '@/lib/domain/timezone';
 
 export default function ConditionTrackerPage() {
   const params = useParams();
@@ -353,7 +354,7 @@ export default function ConditionTrackerPage() {
       if (bloodGlucose.trim()) vitals.blood_glucose = bloodGlucose.trim();
       if (heartRate.trim()) vitals.heart_rate = heartRate.trim();
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getDateStrInTimeZone(new Date(), patient?.timezone || 'UTC');
 
       const { error } = await supabase.from('condition_checkins').insert({
         patient_id: patientId,
