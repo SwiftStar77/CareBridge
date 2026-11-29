@@ -107,6 +107,7 @@ export default function LoginPage() {
           email,
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
             data: {
               full_name: fullName.trim() || cleanUsername,
               username: cleanUsername,
@@ -124,8 +125,10 @@ export default function LoginPage() {
           router.push('/dashboard');
           router.refresh();
         } else {
-          setSuccessMsg('Account created! Please check your email for confirmation or sign in directly.');
-          switchMode('signin');
+          setPassword('');
+          setSuccessMsg(
+            `Account created successfully! We sent a confirmation link to ${email}. Please check your inbox (and spam folder) and click the link to verify your email. You'll be automatically signed in and redirected to CareBridge after verification.`
+          );
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
