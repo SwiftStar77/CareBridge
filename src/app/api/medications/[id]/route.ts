@@ -89,7 +89,7 @@ export async function PATCH(
   // Fetch patient routine anchors to recompute scheduled_times deterministically
   const { data: patient } = await supabase
     .from('patients')
-    .select('breakfast_time, lunch_time, dinner_time, bedtime_time')
+    .select('breakfast_time, lunch_time, dinner_time, bedtime_time, timezone')
     .eq('id', existingMed.patient_id)
     .eq('owner_id', user.id)
     .single();
@@ -138,7 +138,7 @@ export async function PATCH(
     );
   }
 
-  await migrateTodayDoseLogsForMedication(supabase, user.id, medicationId, scheduledTimes);
+  await migrateTodayDoseLogsForMedication(supabase, user.id, medicationId, scheduledTimes, patient?.timezone || 'UTC');
 
   return NextResponse.json({
     success: true,
