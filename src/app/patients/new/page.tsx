@@ -41,6 +41,8 @@ export default function NewPatientPage() {
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [pillboxDeviceId, setPillboxDeviceId] = useState('');
+  // Prefill from this device for convenience; confirm the patient's actual timezone.
+  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
 
   // Daily Routine Anchors
   const [breakfastTime, setBreakfastTime] = useState('08:30');
@@ -81,6 +83,7 @@ export default function NewPatientPage() {
       lunch_time: lunchTime,
       dinner_time: dinnerTime,
       bedtime_time: bedtimeTime,
+      timezone,
       pillbox_device_id: pillboxDeviceId.trim() || null,
     };
 
@@ -199,6 +202,34 @@ export default function NewPatientPage() {
                 )}
               </div>
 
+              <div className="sm:col-span-2">
+                <label htmlFor="patient-timezone" className="block text-xs font-semibold text-espresso">
+                  Patient Timezone
+                  <RequiredBadge />
+                </label>
+                <input
+                  id="patient-timezone"
+                  type="text"
+                  list="patient-timezone-options"
+                  required
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  placeholder="e.g. Asia/Kolkata"
+                  autoComplete="off"
+                  className="mt-1 block w-full px-3 py-2 bg-cream border border-espresso/20 rounded-md text-sm text-espresso focus:ring-2 focus:ring-terracotta focus:outline-none"
+                />
+                <datalist id="patient-timezone-options">
+                  {['UTC','Asia/Kolkata','Asia/Dubai','Asia/Singapore','Asia/Tokyo','Asia/Karachi','Europe/London','Europe/Paris','Europe/Berlin','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Toronto','Australia/Sydney','Pacific/Auckland'].map((zone) => (
+                    <option key={zone} value={zone} />
+                  ))}
+                </datalist>
+                <p className="mt-1 text-xs text-espresso-muted">
+                  Medication times, routine anchors, and exported calendar events use this IANA timezone, not the caregiver device timezone.
+                </p>
+                {fieldErrors.timezone && (
+                  <p className="mt-1 text-xs text-terracotta-dark font-medium">{fieldErrors.timezone}</p>
+                )}
+              </div>
               <div>
                 <label htmlFor="patient-age" className="block text-xs font-semibold text-espresso">
                   Age (Years)
