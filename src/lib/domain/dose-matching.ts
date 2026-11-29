@@ -1,3 +1,5 @@
+import { getDateStrInTimeZone, zonedDateTimeToIso } from './timezone';
+
 /**
  * Domain Helper: Deterministic Dose-Log-to-Slot Matching
  * Matches today's dose_logs to medication scheduled_times slots by slot_index
@@ -43,7 +45,8 @@ export interface CompiledDoseSlot {
   actioned_at?: string;
 }
 
-export function getLocalDateStr(date = new Date()): string {
+export function getLocalDateStr(date = new Date(), timeZone?: string): string {
+  if (timeZone) return getDateStrInTimeZone(date, timeZone);
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
@@ -53,7 +56,8 @@ export function getLocalDateStr(date = new Date()): string {
 export function matchDoseLogsToSlots(
   medications: MedicationSlotInput[],
   doseLogs: DoseLogInput[],
-  todayStr: string = getLocalDateStr()
+  todayStr: string = getLocalDateStr(),
+  timeZone?: string
 ): CompiledDoseSlot[] {
   const items: CompiledDoseSlot[] = [];
   const scheduledMeds = medications.filter((m) => !m.is_sos && m.frequency_type !== 'as_needed_sos');
@@ -69,7 +73,10 @@ export function matchDoseLogsToSlots(
     const usedLogIds = new Set<string>();
 
     times.forEach((time, slotIndex) => {
-      const scheduledIso = `${todayStr}T${time}:00.000Z`;
+      // Persist the patient's wall-clock slot as a real UTC instant.
+      const scheduledIso = timeZone
+        ? zonedDateTimeToIso(todayStr, time, timeZone)
+        : `${todayStr}T${time}:00.000Z`;
 
       // 1. Prefer explicit slot_index match
       let matchingLog = medLogs.find(
