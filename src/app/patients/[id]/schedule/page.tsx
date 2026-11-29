@@ -396,10 +396,39 @@ export default function SchedulePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cream flex flex-col">
+      <div className="min-h-screen bg-cream flex flex-col" aria-busy="true" aria-live="polite">
         <Navbar currentPatientId={patientId} patients={patients} />
-        <main className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-terracotta" aria-hidden="true" />
+        <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+          <div className="mb-6 border-b border-espresso/15 pb-6">
+            <div className="h-8 w-72 max-w-full animate-pulse rounded bg-espresso/5" />
+            <div className="mt-3 h-4 w-56 max-w-full animate-pulse rounded bg-espresso/5" />
+            <div className="mt-2 h-3 w-40 max-w-full animate-pulse rounded bg-espresso/5" />
+          </div>
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <section className="lg:col-span-2 space-y-4">
+              <div className="h-6 w-56 animate-pulse rounded bg-espresso/5" />
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-4 rounded-lg border border-espresso/10 bg-white/60 space-y-3">
+                  <div className="h-5 w-40 animate-pulse rounded bg-espresso/5" />
+                  <div className="h-4 w-28 animate-pulse rounded bg-espresso/5" />
+                  <div className="flex gap-2">
+                    <div className="h-8 w-20 animate-pulse rounded bg-espresso/5" />
+                    <div className="h-8 w-20 animate-pulse rounded bg-espresso/5" />
+                    <div className="h-8 w-20 animate-pulse rounded bg-espresso/5" />
+                  </div>
+                </div>
+              ))}
+            </section>
+            <aside className="space-y-6">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-5 rounded-lg border border-espresso/10 bg-white/60 space-y-3">
+                  <div className="h-5 w-44 animate-pulse rounded bg-espresso/5" />
+                  <div className="h-4 w-full animate-pulse rounded bg-espresso/5" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-espresso/5" />
+                </div>
+              ))}
+            </aside>
+          </div>
         </main>
       </div>
     );
