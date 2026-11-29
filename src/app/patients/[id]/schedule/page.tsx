@@ -8,15 +8,11 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
-  Bell,
-  BellOff,
-  BellRing,
   Download,
   AlertCircle,
   Pill,
   Check,
   X,
-  Timer,
   ShieldAlert,
   UserPlus,
   Pencil,
@@ -31,7 +27,7 @@ import { formatAmPm } from '@/lib/domain/time';
 import { getMealLabel } from '@/lib/domain/meal-label';
 import { MEAL_TIMING_OPTIONS } from '@/lib/domain/schedule';
 import { matchDoseLogsToSlots, getLocalDateStr } from '@/lib/domain/dose-matching';
-import { useAlerts } from '@/components/AlertsProvider';
+import { getZonedDayStartIso } from '@/lib/domain/timezone';
 
 export default function SchedulePage() {
   const params = useParams();
@@ -44,16 +40,9 @@ export default function SchedulePage() {
   const [medications, setMedications] = useState<any[]>([]);
   const [doseLogs, setDoseLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
 
-  // Global Background-Resilient Alerts Context
-  const {
-    alertsEnabled,
-    notificationPermission,
-    permissionRevokedNotice,
-    toggleAlerts,
-    handleRegrantPermission,
-    refreshAlertsSchedule,
-  } = useAlerts();
+  // Reminders are handled by the patient's exported calendar.
 
   // Inline Per-Dose Slot Time Edit State
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
@@ -125,14 +114,10 @@ export default function SchedulePage() {
         .eq('is_active', true);
       setMedications(meds || []);
 
-      // Fetch today's dose logs (cover both local midnight and UTC midnight)
-      const todayStr = getLocalDateStr();
-      const startOfDay = new Date();
-      startOfDay.setHours(0, 0, 0, 0);
-      const utcStart = new Date(`${todayStr}T00:00:00.000Z`);
-      const queryStartIso = new Date(
-        Math.min(startOfDay.getTime(), utcStart.getTime())
-      ).toISOString();
+      // Query from midnight in the patient's timezone, independent of this device's timezone.
+      const patientTimeZone = currentP.timezone || 'UTC';
+      const todayStr = getLocalDateStr(new Date(), patientTimeZone);
+      const queryStartIso = getZonedDayStartIso(todayStr, patientTimeZone);
 
       const { data: logs } = await supabase
         .from('dose_logs')
@@ -154,26 +139,18 @@ export default function SchedulePage() {
     }
   }, [patientId, loadData]);
 
-  // Refresh schedule board whenever global alerts banner logs a dose
-  useEffect(() => {
-    const onScheduleUpdated = () => {
-      loadData();
-    };
-    window.addEventListener('carebridge:schedule-updated', onScheduleUpdated);
-    return () => window.removeEventListener('carebridge:schedule-updated', onScheduleUpdated);
-  }, [loadData]);
-
   // Compile Today's Scheduled Dose Items deterministically by slot_index
   const todayDoses = useMemo(() => {
-    return matchDoseLogsToSlots(medications, doseLogs, getLocalDateStr());
-  }, [medications, doseLogs]);
+    const timeZone = patient?.timezone || 'UTC';
+    return matchDoseLogsToSlots(medications, doseLogs, getLocalDateStr(new Date(), timeZone), timeZone);
+  }, [medications, doseLogs, patient?.timezone]);
 
   // As-Needed (SOS) Medications
   const sosMedications = useMemo(() => {
     return medications.filter((m) => m.is_sos);
   }, [medications]);
 
-  // Log Dose Action (TAKEN, SNOOZED, MISSED) — updates DB and global alert scheduler
+  // Log a dose action directly from the schedule board.
   const logDose = async (
     medicationId: string,
     scheduledIso: string,
@@ -257,7 +234,6 @@ export default function SchedulePage() {
       }
 
       await loadData();
-      await refreshAlertsSchedule();
     } catch (err) {
       console.error('Error logging dose:', err);
     }
@@ -288,7 +264,6 @@ export default function SchedulePage() {
       if (!res.ok) throw new Error(data.error || 'Failed to update dose time.');
       setEditingSlotId(null);
       await loadData();
-      await refreshAlertsSchedule();
     } catch (err: unknown) {
       setMedActionError(err instanceof Error ? err.message : 'Unable to update dose time.');
     } finally {
@@ -328,7 +303,6 @@ export default function SchedulePage() {
       if (!res.ok) throw new Error(data.error || 'Failed to update medication.');
       setEditingMedId(null);
       await loadData();
-      await refreshAlertsSchedule();
     } catch (err: unknown) {
       setMedActionError(err instanceof Error ? err.message : 'Unable to update medication.');
     } finally {
@@ -346,8 +320,6 @@ export default function SchedulePage() {
       setConfirmDeleteMedId(null);
       setEditingMedId(null);
       await loadData();
-      await refreshAlertsSchedule();
-      await refreshAlertsSchedule();
     } catch (err: unknown) {
       setMedActionError(err instanceof Error ? err.message : 'Unable to delete medication.');
     } finally {
@@ -373,7 +345,6 @@ export default function SchedulePage() {
       setShowAnchorRecalcPrompt(false);
       setEditingAnchors(false);
       await loadData();
-      await refreshAlertsSchedule();
     } catch (err: unknown) {
       setAnchorError(err instanceof Error ? err.message : 'Unable to update anchors.');
     } finally {
@@ -393,9 +364,10 @@ export default function SchedulePage() {
   // Download RFC-5545 .ics Calendar
   const handleDownloadCalendar = () => {
     if (!medications || medications.length === 0) {
-      alert('No active medications available to export.');
+      setExportMessage('No active medications available to export.');
       return;
     }
+    setExportMessage(null);
     const icsContent = generateIcsCalendar(
       medications.map((m) => ({
         id: m.id,
@@ -406,7 +378,8 @@ export default function SchedulePage() {
         patient_name: patient?.full_name || 'Patient',
         is_sos: m.is_sos,
       })),
-      `${patient?.full_name || 'Patient'} - CareBridge Schedule`
+      `${patient?.full_name || 'Patient'} - CareBridge Schedule`,
+      patient?.timezone || 'UTC'
     );
     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -434,7 +407,7 @@ export default function SchedulePage() {
       <Navbar currentPatientId={patientId} patients={patients} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 animate-page-in">
-        {/* Top Header & Alert Controls */}
+        {/* Schedule header and calendar export */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-espresso/15 gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-espresso">
@@ -446,23 +419,7 @@ export default function SchedulePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Single Browser Alerts Toggle */}
-            <button
-              onClick={toggleAlerts}
-              className={`inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
-                alertsEnabled
-                  ? 'bg-amber text-espresso border-amber-dark shadow-2xs'
-                  : 'bg-cream border-espresso/20 text-espresso hover:bg-espresso/5'
-              }`}
-              aria-label={alertsEnabled ? 'Disable browser alerts and chimes' : 'Enable browser alerts and chimes'}
-            >
-              {alertsEnabled ? (
-                <Bell className="w-3.5 h-3.5 mr-1.5 text-espresso" aria-hidden="true" />
-              ) : (
-                <BellOff className="w-3.5 h-3.5 mr-1.5 text-espresso/50" aria-hidden="true" />
-              )}
-              <span>Browser Alerts {alertsEnabled ? 'On' : 'Off'}</span>
-            </button>
+
 
             {/* One-Click .ics Calendar Export */}
             <button
@@ -483,34 +440,8 @@ export default function SchedulePage() {
           </div>
         </div>
 
-        {/* Alerts note */}
-        {alertsEnabled && (
-          <p className="mt-3 text-[11px] text-espresso-muted">
-            Recurring chimes and browser notifications are active while this tab is open. Use .ics export for device-level reminders.
-          </p>
-        )}
-
-        {/* Revoked Browser Notification Permission Prompt */}
-        {alertsEnabled && permissionRevokedNotice && (
-          <div className="mt-3 p-3 rounded-lg bg-amber/15 border border-amber flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
-            <div className="flex items-center space-x-2 text-espresso">
-              <AlertCircle className="w-4 h-4 text-amber-dark shrink-0" aria-hidden="true" />
-              <span>
-                {notificationPermission === 'denied'
-                  ? 'Browser notifications are currently blocked in your browser settings. In-app chimes remain active; re-enable notifications in your browser site settings.'
-                  : 'Browser notification permission is not granted yet. Re-grant permission to receive desktop alerts.'}
-              </span>
-            </div>
-            {notificationPermission !== 'denied' && (
-              <button
-                type="button"
-                onClick={handleRegrantPermission}
-                className="px-3 py-1 rounded bg-terracotta text-cream font-semibold hover:bg-terracotta-dark shrink-0"
-              >
-                Re-grant Permission
-              </button>
-            )}
-          </div>
+        {exportMessage && (
+          <p role="status" className="mt-3 text-xs text-terracotta-dark">{exportMessage}</p>
         )}
 
         {/* Schedule Board Grid */}
