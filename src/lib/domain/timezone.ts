@@ -92,3 +92,9 @@ export function zonedDateTimeToIso(dateStr: string, timeStr: string, timeZone: s
 export function getZonedDayStartIso(dateStr: string, timeZone: string): string {
   return zonedDateTimeToIso(dateStr, '00:00', timeZone);
 }
+
+/** Add calendar days without involving the runtime's local timezone. */
+export function addDaysToDateStr(dateStr: string, days: number): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
