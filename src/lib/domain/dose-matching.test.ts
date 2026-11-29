@@ -62,4 +62,23 @@ describe('Domain: Slot-Based Dose-Log Matching', () => {
     expect(compiled[0].status).toBe('TAKEN');
     expect(compiled[0].log_id).toBe('log-legacy');
   });
+  it('stores scheduled instants using the selected patient timezone', () => {
+    const slots = matchDoseLogsToSlots(
+      [{
+        id: 'med-tz',
+        drug_name: 'Metformin',
+        dosage: '500mg',
+        meal_timing: 'after_meal',
+        frequency_type: 'once_daily',
+        scheduled_times: ['08:30'],
+        is_sos: false,
+      }],
+      [],
+      '2026-11-29',
+      'Asia/Kolkata'
+    );
+
+    expect(slots[0].scheduled_datetime).toBe('2026-11-29T03:00:00.000Z');
+  });
+
 });
