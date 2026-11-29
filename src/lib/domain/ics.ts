@@ -35,9 +35,10 @@ function formatOffset(minutes: number): string {
   return `${sign}${String(Math.floor(absolute / 60)).padStart(2, '0')}${String(absolute % 60).padStart(2, '0')}`;
 }
 
-function formatLocalStamp(date: Date, timeZone: string): string {
-  const p = getZonedDateParts(date, timeZone);
-  return `${p.year}${String(p.month).padStart(2, '0')}${String(p.day).padStart(2, '0')}T${String(p.hour).padStart(2, '0')}${String(p.minute).padStart(2, '0')}${String(p.second).padStart(2, '0')}`;
+function formatTransitionStamp(instant: Date, offsetFrom: number): string {
+  // DTSTART is expressed in the wall time immediately before the offset change.
+  const localBeforeTransition = new Date(instant.getTime() + offsetFrom * 60000);
+  return `${localBeforeTransition.getUTCFullYear()}${String(localBeforeTransition.getUTCMonth() + 1).padStart(2, '0')}${String(localBeforeTransition.getUTCDate()).padStart(2, '0')}T${String(localBeforeTransition.getUTCHours()).padStart(2, '0')}${String(localBeforeTransition.getUTCMinutes()).padStart(2, '0')}${String(localBeforeTransition.getUTCSeconds()).padStart(2, '0')}`;
 }
 
 /**
@@ -70,7 +71,7 @@ function buildVTimezone(timeZone: string, fromYear: number): string[] {
     const daylight = current > previous;
     lines.push(
       `BEGIN:${daylight ? 'DAYLIGHT' : 'STANDARD'}`,
-      `DTSTART:${formatLocalStamp(transition, timeZone)}`,
+      `DTSTART:${formatTransitionStamp(transition, previous)}`,
       `TZOFFSETFROM:${formatOffset(previous)}`,
       `TZOFFSETTO:${formatOffset(current)}`,
       `TZNAME:${nextName}`,
