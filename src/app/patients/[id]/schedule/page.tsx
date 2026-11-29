@@ -418,6 +418,9 @@ export default function SchedulePage() {
             <p className="mt-1 text-sm text-espresso-muted">
               Live adherence board for <span className="font-semibold text-espresso">{patient?.full_name}</span>.
             </p>
+            <p className="mt-1 text-[11px] text-espresso-muted">
+              All medication times are shown in <span className="font-semibold">{patient?.timezone || 'UTC'}</span>.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
