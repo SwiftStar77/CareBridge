@@ -2,6 +2,7 @@
 
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import {
   Activity,
   LayoutDashboard,
@@ -83,6 +84,11 @@ export function Navbar({ currentPatientId, patients = [], userDisplayName }: Nav
         },
       ];
 
+
+  // Warm the next route's client bundle and route data for snappier tab switches.
+  useEffect(() => {
+    navLinks.forEach((link) => router.prefetch(link.href));
+  }, [router, activePatientId, pathname]);
   return (
     <header className="sticky top-0 z-40 bg-sand border-b border-espresso/15 shadow-sm">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
