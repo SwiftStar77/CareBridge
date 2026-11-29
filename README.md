@@ -1,6 +1,6 @@
 # CareBridge — Multimodal Medication & Care Plan Navigator
 
-CareBridge is a full-stack clinical caregiving assistant built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase (PostgreSQL + SSR Auth + RLS)**, and **Google Gemini**. It bridges messy, real-world patient inputs—handwritten prescriptions, medicine strip photographs, and spoken voice notes—into verified, routine-anchored medication schedules, persistent dose alerts, longitudinal symptom tracking, and 1-page clinician handoff briefs.
+CareBridge is a full-stack clinical caregiving assistant built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase (PostgreSQL + SSR Auth + RLS)**, and **Google Gemini**. It bridges messy, real-world patient inputs—handwritten prescriptions, medicine strip photographs, and spoken voice notes—into verified, routine-anchored medication schedules, persistent dose alerts, longitudinal symptom tracking, and 1-page clinician handoff briefs.
 
 ---
 
@@ -46,7 +46,7 @@ CareBridge combines **server-side multimodal AI extraction** with **deterministi
    - Capture live camera photos, record voice memos, or upload images/PDFs/audio with live visual & `<audio>` playback previews.
    - Review extracted medications alongside source previews and transcription, edit any flagged rows, and confirm to persist to PostgreSQL.
 3. **Dose Schedule & Alerts (`/patients/[id]/schedule`):**
-   - View today's compiled dose slots in 12-hour `AM/PM` format with specific meal labels, log `Taken` / `Snooze 15m` / `Missed`, adjust individual dose times or routine anchors, edit/delete medications, export `.ics` calendar reminders, and toggle persistent Browser Alerts.
+   - View today's compiled dose slots in 12-hour `AM/PM` format with specific meal labels, log `Taken` / `Missed`, adjust individual dose times or routine anchors, edit/delete medications, and export `.ics` calendar reminders.
 4. **Condition Tracker (`/patients/[id]/tracker`):**
    - Record daily symptom severity, energy, vitals, and voice/report check-ins (with live audio/image preview), visualize 7/14/30-day adherence & Recharts recovery trends, and generate check-in-gated Gemini insights.
 5. **1-Page Doctor Visit Brief (`/patients/[id]/brief`):**
@@ -57,7 +57,6 @@ CareBridge combines **server-side multimodal AI extraction** with **deterministi
 ## 4. Assumptions & Disclaimers
 
 - **Clinical Disclaimer:** CareBridge is a medication organization, adherence tracking, and clinical handoff preparation tool—**not** a diagnostic engine or prescribing authority. All AI-extracted schedules require human verification before activation.
-- **Browser Audio & Notification Behavior:** Modern browsers require at least one user gesture (e.g., clicking **Browser Alerts On** or interacting with the page) to unlock the Web Audio API `AudioContext` and grant `Notification` permission. In-app chimes and notifications remain active while the browser session/tab is open; `.ics` calendar export provides device-level offline reminders.
 - **Transient Media Processing:** Uploaded images, PDFs, and recorded audio clips are held only in browser memory for preview and sent directly over HTTPS to server-side API routes for Gemini inference, then discarded.
 
 ---
@@ -92,7 +91,7 @@ npm test
 npm run build
 ```
 
-Required environment variables (`.env.local`, never committed):
+Required environment variables:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
