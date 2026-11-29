@@ -26,6 +26,7 @@ import { getMealLabel } from '@/lib/domain/meal-label';
 import { MEAL_TIMING_OPTIONS } from '@/lib/domain/schedule';
 import { loadClientInsightsCache, saveClientInsightsCache } from '@/lib/domain/insights-client-cache';
 import { computeCheckinFingerprint } from '@/lib/domain/insights-cache';
+import { getDateStrInTimeZone } from '@/lib/domain/timezone';
 
 interface MedEditDraft {
   drug_name: string;
@@ -186,16 +187,18 @@ export default function DoctorVisitBriefPage() {
   const adherence7 = useMemo(() => {
     return calculateAdherenceRate(
       doses.map((d) => ({ scheduled_for: d.scheduled_for, status: d.status })),
-      7
+      7,
+      patient?.timezone || 'UTC'
     );
-  }, [doses]);
+  }, [doses, patient?.timezone]);
 
   const adherence30 = useMemo(() => {
     return calculateAdherenceRate(
       doses.map((d) => ({ scheduled_for: d.scheduled_for, status: d.status })),
-      30
+      30,
+      patient?.timezone || 'UTC'
     );
-  }, [doses]);
+  }, [doses, patient?.timezone]);
 
   const trajectory = useMemo(() => {
     return determineImprovementStatus(
@@ -401,7 +404,7 @@ CareBridge is a medication organization and adherence tracking tool—not an aut
             </div>
 
             <div className="text-right text-xs text-espresso-muted">
-              <div>Date Generated: {formatDateDDMMYYYY(new Date())}</div>
+              <div>Date Generated: {formatDateDDMMYYYY(getDateStrInTimeZone(new Date(), patient?.timezone || 'UTC'))}</div>
               <div>Report Type: Medication Adherence &amp; Symptom Brief</div>
             </div>
           </div>
