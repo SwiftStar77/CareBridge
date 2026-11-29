@@ -108,7 +108,7 @@ export async function PATCH(
           .eq('owner_id', user.id);
 
         if (!medUpdateErr) {
-          await migrateTodayDoseLogsForMedication(supabase, user.id, med.id, nextTimes);
+          await migrateTodayDoseLogsForMedication(supabase, user.id, med.id, nextTimes, updated.timezone || 'UTC');
           recalculatedCount += 1;
         }
       }
