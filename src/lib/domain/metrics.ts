@@ -1,6 +1,7 @@
 /**
  * Domain Logic: Deterministic Adherence & Condition Recovery Metrics
  */
+import { getDateStrInTimeZone, getZonedDayStartIso } from './timezone';
 
 export interface DoseRecord {
   scheduled_for: string; // ISO string
@@ -20,7 +21,8 @@ export type HealthStatus = 'Improving' | 'Stable' | 'Needs Attention';
  */
 export function calculateAdherenceRate(
   doses: DoseRecord[],
-  windowDays: number = 7
+  windowDays: number = 7,
+  timeZone?: string
 ): {
   adherencePercentage: number;
   totalScheduled: number;
@@ -28,9 +30,17 @@ export function calculateAdherenceRate(
   missedCount: number;
   snoozedCount: number;
 } {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - windowDays);
-  cutoff.setHours(0, 0, 0, 0);
+  let cutoff: Date;
+  if (timeZone) {
+    const today = getDateStrInTimeZone(new Date(), timeZone);
+    const [year, month, day] = today.split('-').map(Number);
+    const cutoffDate = new Date(Date.UTC(year, month - 1, day - windowDays));
+    cutoff = new Date(getZonedDayStartIso(cutoffDate.toISOString().slice(0, 10), timeZone));
+  } else {
+    cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - windowDays);
+    cutoff.setHours(0, 0, 0, 0);
+  }
 
   const windowDoses = doses.filter((d) => new Date(d.scheduled_for) >= cutoff);
 
