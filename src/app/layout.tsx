@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import { AlertsProvider } from '@/components/AlertsProvider';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -24,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} font-sans`}>
       <body className="min-h-screen bg-cream text-espresso antialiased flex flex-col">
-        <AlertsProvider>{children}</AlertsProvider>
+        {children}
       </body>
     </html>
   );
